@@ -7,9 +7,7 @@ SlavaTweaks is a server-side BepInEx mod for V Rising **v.1.1.13**. Commands are
 - V Rising
 - BepInEx for V Rising
 - VampireCommandFramework
-- ServerLaunchFix for single-player / Host & Play only
-
-ServerLaunchFix is not required for a standalone dedicated server. These dependencies are not bundled with this repository.
+- ServerLaunchFix for single-player
 
 ## Installation
 
@@ -23,16 +21,6 @@ ServerLaunchFix is not required for a standalone dedicated server. These depende
 3. Start the game.
 
 The first launch may take longer while BepInEx and the bundled server files are initialized.
-
-### Dedicated Server
-
-1. Install BepInEx into the dedicated server directory.
-2. Copy the following files into `BepInEx/plugins`:
-   - `VampireCommandFramework.dll`
-   - `SlavaTweaks.dll`
-3. Start or restart the server.
-
-ServerLaunchFix is not needed on a standalone dedicated server.
 
 ## Commands
 
@@ -75,7 +63,7 @@ Build the Release configuration with:
 
 The Release DLL is produced at `src\SlavaTweaks\bin\Release\net6.0\SlavaTweaks.dll`.
 
-After a successful build, the project automatically copies `SlavaTweaks.dll` and its PDB, when present, to:
+After a successful build, the project automatically copies `SlavaTweaks.dll` and its PDB, to:
 
 ```text
 <VRISING_GAME_DIR>\BepInEx\plugins\SlavaTweaks
