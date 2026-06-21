@@ -1,6 +1,6 @@
 # SlavaTweaks
 
-SlavaTweaks is a server-side BepInEx mod for V Rising. Commands are provided through VampireCommandFramework.
+SlavaTweaks is a server-side BepInEx mod for V Rising **v.1.1.13**. Commands are provided through VampireCommandFramework.
 
 ## Requirements
 
