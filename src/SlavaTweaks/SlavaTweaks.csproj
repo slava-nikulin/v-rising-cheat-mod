@@ -1,0 +1,73 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>SlavaTweaks</AssemblyName>
+    <Description>Private local gameplay tweaks for V Rising</Description>
+    <Version>0.1.10</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>SlavaTweaks</RootNamespace>
+    <AssemblyVersion>0.1.10.0</AssemblyVersion>
+    <FileVersion>0.1.10.0</FileVersion>
+    <InformationalVersion>0.1.10+1.Branch.main.Sha.c33d0879382e1a0da34861ec55914ba7e637a80e</InformationalVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <VRisingGameDir Condition="'$(VRisingGameDir)' == ''">$(VRISING_GAME_DIR)</VRisingGameDir>
+    <VRisingInteropDir>$(VRisingGameDir)\BepInEx_Server\interop</VRisingInteropDir>
+    <VRisingServerPluginDir>$(VRisingGameDir)\BepInEx_Server\plugins</VRisingServerPluginDir>
+    <VRisingClientPluginDir>$(VRisingGameDir)\BepInEx\plugins</VRisingClientPluginDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.691" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.Core" Version="6.0.0-be.691" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(VRisingInteropDir)\*.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(VRisingServerPluginDir)\VampireCommandFramework.dll')">
+    <Reference Include="VampireCommandFramework">
+      <HintPath>$(VRisingServerPluginDir)\VampireCommandFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('$(VRisingServerPluginDir)\VampireCommandFramework.dll') and Exists('$(VRisingClientPluginDir)\VampireCommandFramework.dll')">
+    <Reference Include="VampireCommandFramework">
+      <HintPath>$(VRisingClientPluginDir)\VampireCommandFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateVRisingLocalReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(VRisingGameDir)' == ''" Text="VRISING_GAME_DIR is not set. Build through build.cmd/build-env.ps1 so .env is loaded." />
+    <Error Condition="!Exists('$(VRisingInteropDir)')" Text="V Rising interop directory not found: $(VRisingInteropDir). Start the game/server once with BepInEx so interop assemblies are generated." />
+    <Error Condition="!Exists('$(VRisingInteropDir)\ProjectM.dll')" Text="ProjectM.dll not found in interop directory: $(VRisingInteropDir)" />
+    <Error Condition="!Exists('$(VRisingServerPluginDir)\VampireCommandFramework.dll') and !Exists('$(VRisingClientPluginDir)\VampireCommandFramework.dll')" Text="VampireCommandFramework.dll was not found in either local V Rising plugin directory." />
+  </Target>
+
+  <Target Name="DeployToVRising" AfterTargets="Build" Condition="'$(VRisingGameDir)' != ''">
+    <PropertyGroup>
+      <VRisingPluginDir>$(VRisingClientPluginDir)\SlavaTweaks</VRisingPluginDir>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(VRisingPluginDir)" />
+
+    <Copy SourceFiles="$(TargetPath)"
+      DestinationFolder="$(VRisingPluginDir)"
+      SkipUnchangedFiles="false" />
+
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).pdb"
+      DestinationFolder="$(VRisingPluginDir)"
+      Condition="Exists('$(TargetDir)$(AssemblyName).pdb')"
+      SkipUnchangedFiles="false" />
+
+    <Message Importance="high" Text="Deployed $(AssemblyName) to $(VRisingPluginDir)" />
+  </Target>
+</Project>
